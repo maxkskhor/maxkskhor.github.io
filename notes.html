@@ -3,219 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Technical Notes — Max Khor</title>
-<meta name="description" content="First-principles guides, worked labs, reading paths and compact references on agent harnesses, inference serving and stateful systems.">
-<meta name="author" content="Max Khor">
+<title>Notes | Max Khor</title>
+<meta name="description" content="Notes on Python, the Pi coding agent and how language models serve requests.">
 <link rel="canonical" href="https://maxkskhor.github.io/notes.html">
-<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://maxkskhor.github.io/notes.html">
-<meta property="og:title" content="Technical Notes — Max Khor">
-<meta property="og:description" content="First-principles guides, worked labs, reading paths and compact references on agent harnesses, inference serving and stateful systems.">
+<meta property="og:title" content="Notes | Max Khor">
+<meta property="og:description" content="Notes on Python, the Pi coding agent and how language models serve requests.">
 <meta property="og:image" content="https://maxkskhor.github.io/og-image.png">
+<meta property="og:image:alt" content="Max Khor">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%231a1712'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='21'%20font-weight='700'%20text-anchor='middle'%20fill='%23c96a4a'%3EM%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340..640;1,9..144,340..560&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%231a1712'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='21'%20font-weight='700'%20text-anchor='middle'%20fill='%2391afff'%3EM%3C/text%3E%3C/svg%3E">
 <style>
-  :root{
-    --paper:#f6f3ec;--panel:#f1ede3;--ink:#1a1712;--muted:#615a4e;
-    --faint:#8a8172;--rule:#dcd6c8;--hair:#e6e1d5;--accent:#9a3b2e;
-    --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Helvetica Neue",sans-serif;
-  }
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]){--paper:#161310;--panel:#1d1912;--ink:#efe8dc;
-      --muted:#a89e8d;--faint:#7d7464;--rule:#332e26;--hair:#282219;--accent:#dd8d70}
-  }
-  :root[data-theme="dark"]{--paper:#161310;--panel:#1d1912;--ink:#efe8dc;
-    --muted:#a89e8d;--faint:#7d7464;--rule:#332e26;--hair:#282219;--accent:#dd8d70}
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
-    font-size:clamp(16px,1.05vw + 13px,18px);line-height:1.62;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")}
-  a{color:inherit}
-  ::selection{background:var(--accent);color:#fff}
-  .page{position:relative;z-index:1;width:min(100% - 2.7rem,860px);margin:0 auto;
-    padding:clamp(1.8rem,5vw,3.7rem) 0 4.5rem}
-  .back{font-family:var(--sans);font-size:.7rem;font-weight:650;letter-spacing:.14em;
-    text-transform:uppercase;text-decoration:none;color:var(--faint)}
-  .back:hover,.back:focus-visible{color:var(--accent);outline:none}
-  header{padding:clamp(3rem,8vw,6rem) 0 clamp(2.2rem,5vw,3.5rem);
-    border-bottom:3px double var(--ink)}
-  .eyebrow{font-family:var(--sans);font-size:.68rem;font-weight:650;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
-  h1{font-size:clamp(3rem,10vw,5.8rem);font-weight:580;line-height:.92;
-    letter-spacing:-.035em;margin:0}
-  .lede{font-size:1.18rem;line-height:1.55;color:var(--muted);max-width:61ch;margin:1.5rem 0 0}
-  .collection{padding-top:clamp(2rem,5vw,3.2rem)}
-  .collection + .collection{margin-top:1.2rem;border-top:1px solid var(--rule)}
-  .collection-heading{display:grid;grid-template-columns:9rem 1fr;gap:1.3rem;
-    align-items:baseline;margin-bottom:1rem}
-  .collection-heading h2{font-family:var(--sans);font-size:.69rem;font-weight:650;
-    letter-spacing:.19em;text-transform:uppercase;color:var(--accent);margin:0}
-  .collection-heading p{font-family:var(--sans);font-size:.78rem;color:var(--faint);margin:0}
-  .note{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:1.3rem;
-    padding:1.45rem 0;border-top:1px solid var(--hair)}
-  .note-type{font-family:var(--sans);font-size:.67rem;font-weight:650;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--faint);padding-top:.25rem}
-  .note h3{font-size:1.38rem;line-height:1.2;font-weight:600;letter-spacing:-.012em;margin:0}
-  .note h3 a{text-decoration:none;background-image:linear-gradient(var(--accent),var(--accent));
-    background-size:0 1px;background-repeat:no-repeat;background-position:0 1.15em;
-    transition:background-size .25s,color .18s}
-  .note h3 a:hover,.note h3 a:focus-visible{background-size:100% 1px;color:var(--accent);outline:none}
-  .note p{margin:.55rem 0 0;color:var(--muted);line-height:1.5;max-width:64ch}
-  .note-meta{font-family:var(--sans);font-size:.68rem;color:var(--faint);margin-top:.75rem}
-  footer{border-top:3px double var(--ink);margin-top:3.7rem;padding-top:1.2rem;
-    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-    font-family:var(--sans);font-size:.74rem;color:var(--faint)}
-  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
-  footer a:hover,footer a:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
-  .theme-toggle{position:fixed;top:clamp(.85rem,2.2vw,1.4rem);right:clamp(.85rem,2.2vw,1.4rem);
-    z-index:5;width:38px;height:38px;display:grid;place-items:center;padding:0;
-    border:1px solid var(--rule);border-radius:50%;background:var(--paper);color:var(--faint);
-    cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:color .2s,border-color .2s}
-  .theme-toggle:hover,.theme-toggle:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
-  .theme-toggle svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;
-    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .theme-toggle .sun{display:none}
-  :root[data-theme="dark"] .theme-toggle .sun{display:block}
-  :root[data-theme="dark"] .theme-toggle .moon{display:none}
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]) .theme-toggle .sun{display:block}
-    :root:not([data-theme="light"]) .theme-toggle .moon{display:none}
-  }
-  @media(max-width:620px){
-    .collection-heading,.note{grid-template-columns:1fr;gap:.35rem}
-    .collection-heading p{max-width:46ch}
-    .note-type{padding-top:0}
-  }
+:root{color-scheme:light;--paper:#faf9f5;--ink:#1d2024;--soft:#53585f;--blue:#234cc6;--line:#d4d4ce}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--paper:#17191e;--ink:#f6f3eb;--soft:#bcbec5;--blue:#91afff;--line:#42454a}
+}
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(32px,6vw,80px) 24px 36px;max-width:828px;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,serif}
+a{color:inherit;text-decoration:none}
+a:hover,a:focus-visible{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+header{position:relative;padding-right:30%;margin-bottom:48px}
+h1,h2,p{margin:0;font-weight:400}
+h1{font:normal clamp(50px,7.8vw,86px)/1 'Times New Roman',serif;letter-spacing:-.06em;margin:0 0 22px -.035em}
+header p{font-size:clamp(18px,2.3vw,21px);line-height:1.46;text-wrap:pretty}
+button{position:absolute;right:0;top:50%;transform:translateY(-50%);width:26%;border:0;background:none;padding:0;color:var(--blue);cursor:pointer}
+svg{display:block;width:100%;overflow:visible}
+section,footer{display:grid;grid-template-columns:23% 1fr;border-top:1px solid var(--line);padding:26px 0 31px}
+h2,.back{font:italic 21px/1.25 Georgia,serif;color:var(--blue)}
+ul{padding:0;margin:0;list-style:none}
+li+li{margin-top:13px}
+li a{font-size:20px;line-height:1.3;letter-spacing:-.018em}
+li a::after{content:' →';font:16px Arial,sans-serif;color:var(--blue);white-space:pre}
+li a[href^=http]::after{content:' ↗'}
+li p,nav,.demo{font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0;color:var(--soft)}
+li p{margin-top:3px;text-wrap:pretty}
+.projects li+li{margin-top:20px}
+li a.demo{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+li a.demo:after{content:none}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;grid-column:2}
+.back{display:inline-block;margin-bottom:38px;font-size:18px}
+@media(max-width:660px){
+ header{padding:0;margin-bottom:32px}
+ button{width:74px;top:25px}
+ h1{margin-bottom:30px}
+ section,footer{display:block;padding:20px 0 24px}
+ h2{margin-bottom:18px}
+ li a{font-size:19px}
+ nav{gap:12px 18px}
+}
+@media(max-width:360px){button{width:54px}h1{font-size:42px}}
 </style>
 </head>
 <body>
-  <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch light / dark">
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-  </button>
-  <main class="page">
-    <a class="back" href="index.html">← Max Khor</a>
-    <header>
-      <div class="eyebrow">Technical writing</div>
-      <h1>Notes</h1>
-      <p class="lede">Notes on agent harnesses, inference serving, concurrency, queues, dependency ordering, and small stateful systems. The collection includes reading paths, worked implementations, and compact references.</p>
-    </header>
+<main>
+<a class="back" href="index.html">← Max Khor</a>
+<h1>Notes</h1>
+<section class="projects">
+  <h2>Python</h2>
+  <ul>
+    <li><a href="python-concurrency-queue-shutdown.html">How Python threads share work</a>
+      <p>What happens to a thread waiting on an empty queue when the queue shuts down?</p></li>
+    <li><a href="python-worker-pool.html">Building a worker pool</a>
+      <p>Follow a job from submission to completion, including what happens if it raises an exception.</p></li>
+    <li><a href="python-systems-coding-reference.html">Python reference</a>
+      <p>Data structures, lookup costs, dependency ordering and concurrency.</p></li>
+  </ul>
+</section>
+<section class="projects">
+  <h2>Pi</h2>
+  <ul>
+    <li><a href="pi-agent-harness-reading-path.html">Where to start reading the Pi source</a>
+      <p>Ten readings on how the coding agent works.</p></li>
+    <li><a href="pi-source-study-notes.html">Tracing a turn through Pi</a>
+      <p>Follow the events, tool calls and session updates in the code.</p></li>
+  </ul>
+</section>
+<section class="projects">
+  <h2>Inference</h2>
+  <ul>
+    <li><a href="llm-inference-serving-essential-notes.html">Serving a language model</a>
+      <p>How requests share GPU memory and what the server can reuse when two prompts start the same way.</p></li>
+  </ul>
+</section>
 
-    <section class="collection">
-      <div class="collection-heading">
-        <h2>Reading Paths</h2>
-        <p>Curated source material, arranged in the order that makes the system easiest to understand.</p>
-      </div>
-      <article class="note">
-        <div class="note-type">Agent harnesses</div>
-        <div>
-          <h3><a href="pi-agent-harness-reading-path.html">Pi Agent Harness: A Reading Path</a></h3>
-          <p>Ten readings on Pi's tool protocol, loop, sessions, compaction, extensions, and product choices, with a source-grounded study sequence.</p>
-          <div class="note-meta">10 readings · Checked July 2026</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="collection">
-      <div class="collection-heading">
-        <h2>Source Studies</h2>
-        <p>Implementation traces, design boundaries, and exercises grounded in a pinned source snapshot.</p>
-      </div>
-      <article class="note">
-        <div class="note-type">Agent harnesses</div>
-        <div>
-          <h3><a href="pi-source-study-notes.html">Pi Agent Harness: Source Study Notes</a></h3>
-          <p>Pi's event stream, loop, tools, session tree, compaction, extensions, tmux workflow, and security boundary, with five integrated exercises.</p>
-          <div class="note-meta">Source snapshot 063fb963c · Reviewed July 2026</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="collection">
-      <div class="collection-heading">
-        <h2>Guides</h2>
-        <p>Inference serving, concurrency, queues, shutdown, worker pools, and asyncio.</p>
-      </div>
-      <article class="note">
-        <div class="note-type">Inference systems</div>
-        <div>
-          <h3><a href="llm-inference-serving-essential-notes.html">LLM Inference Serving: Essential Notes</a></h3>
-          <p>Prefill, decode, KV-cache memory, prefix-aware routing, eviction, memory tiers, continuous batching, PagedAttention, and the scheduling tradeoffs connecting them.</p>
-          <div class="note-meta">Serving literacy · Reviewed July 2026</div>
-        </div>
-      </article>
-      <article class="note">
-        <div class="note-type">First principles</div>
-        <div>
-          <h3><a href="python-concurrency-queue-shutdown.html">Python Concurrency From First Principles</a></h3>
-          <p>Threads, shared state, conditions, semaphores, blocking queues, shutdown, worker pools, testing, and asyncio, built from concrete questions about who can proceed and why.</p>
-          <div class="note-meta">Python 3.12 · Reviewed July 2026</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="collection">
-      <div class="collection-heading">
-        <h2>Worked Labs</h2>
-        <p>One worker pool, built and traced from submission through shutdown.</p>
-      </div>
-      <article class="note">
-        <div class="note-type">Execution trace</div>
-        <div>
-          <h3><a href="python-worker-pool.html">A Small Python Worker Pool, Explained by Execution</a></h3>
-          <p>A bounded worker pool traced through queue state, unfinished-work accounting, sentinel shutdown, failures, backpressure, tests, and futures.</p>
-          <div class="note-meta">Python 3.12 · Reviewed July 2026</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="collection">
-      <div class="collection-heading">
-        <h2>References</h2>
-        <p>Python APIs, invariants, operation costs, and implementation patterns.</p>
-      </div>
-      <article class="note">
-        <div class="note-type">Pocket reference</div>
-        <div>
-          <h3><a href="python-systems-coding-reference.html">Python Systems Coding Reference</a></h3>
-          <p>A compact map of core data structures, sorted lookup, dependency ordering, concurrency primitives, blocking queues, thread pools, asyncio, and common failure checks.</p>
-          <div class="note-meta">Python 3.12 · Reviewed July 2026</div>
-        </div>
-      </article>
-    </section>
-
-    <footer>
-      <span>maxkskhor.github.io</span>
-      <span><a href="index.html">Home</a> · <a href="https://github.com/maxkskhor" target="_blank" rel="noopener">GitHub</a></span>
-    </footer>
-  </main>
-  <script>
-  (function(){
-    var btn=document.querySelector('.theme-toggle');
-    if(!btn)return;
-    var mq=window.matchMedia('(prefers-color-scheme: dark)');
-    function current(){var s=document.documentElement.getAttribute('data-theme');
-      return (s==='dark'||s==='light')?s:(mq.matches?'dark':'light');}
-    function label(){btn.setAttribute('aria-label',current()==='dark'?'Switch to light theme':'Switch to dark theme');}
-    label();
-    btn.addEventListener('click',function(){
-      var next=current()==='dark'?'light':'dark';
-      document.documentElement.setAttribute('data-theme',next);
-      try{localStorage.setItem('theme',next);}catch(e){}
-      label();
-    });
-  })();
-  </script>
+</main>
+<footer>
+  <nav aria-label="Contact">
+    <a href="mailto:maxkskhor@gmail.com">Email</a>
+        <a href="https://github.com/maxkskhor">GitHub</a>
+        <a href="https://linkedin.com/in/max-khor/">LinkedIn</a>
+        <a href="https://substack.com/@maxkhor">Substack</a>
+  </nav>
+</footer>
+<!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4ed5ad60c8424fceb1e53e590b0b0849"}'></script>
+  <!-- End Cloudflare Web Analytics -->
 </body>
 </html>
