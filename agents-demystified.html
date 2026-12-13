@@ -1172,7 +1172,7 @@ while True:
       <div class="trace-line"><div class="trace-role">tool</div><div class="trace-body"><strong>result</strong> · call_id=call_17 · output={D-1: 1,206, D-0: 2,412}</div></div>
       <div class="trace-line"><div class="trace-role">assistant</div><div class="trace-body"><strong>tool call</strong> · call_id=call_18 · name=read_job_log · arguments={job: "demo_snapshot_load"}</div></div>
       <div class="trace-line"><div class="trace-role">tool</div><div class="trace-body"><strong>result</strong> · call_id=call_18 · output={run_1: "timeout", run_2: "success"}</div></div>
-      <div class="trace-line"><div class="trace-role">assistant</div><div class="trace-body"><strong>final response:</strong> duplicated load caused the exposure anomaly; proposed remediation awaits approval</div></div>
+      <div class="trace-line"><div class="trace-role">assistant</div><div class="trace-body"><strong>final response:</strong> a retry may have duplicated the load. Check the position IDs and commit records.</div></div>
     </div>
     <div class="source-note">Fictional trace. API role names and envelopes vary; the ordered call/result relationship is the same idea.</div>
   </div>
@@ -1599,7 +1599,7 @@ designRevealBtn.addEventListener('click', () => {
    Widget 1 — loop visualizer (fully scripted)
    ============================================================ */
 const W1_FIN_STEPS = [
-  { think: "Exposure prints at 210m vs 105m — almost exactly double. Doubling smells like duplication, not trading. First check: did anything actually trade overnight?",
+  { think: "Reported exposure rose from 105m to 210m. Were there any overnight trades?",
     act: 'query_trades(portfolio="DEMO-7", since="D-1 18:00")',
     obs: "14 trades · gross notional 8.2m · largest ticket 1.4m — nothing near 100m.",
     tok: 545 },
@@ -1611,19 +1611,19 @@ const W1_FIN_STEPS = [
     act: 'diff_snapshots(portfolio="DEMO-7", from="D-1", to="D-0")',
     obs: "Every record_id appears exactly twice in D-0. Field-identical duplicates — only load_ts differs: 01:10 and 01:20.",
     tok: 980 },
-  { think: "Pure duplication, two load timestamps. The loader wrote the same batch twice. Pull last night's job history.",
+  { think: "Each position has two load timestamps. Did the job run twice?",
     act: 'read_job_log(job="demo_snapshot_load", date="D-0")',
     obs: "01:00 run#1 START → 01:10 TIMEOUT after 600s (commit status unknown) · 01:11 run#2 START (auto-retry) → 01:20 SUCCESS.",
     tok: 1340 },
-  { think: "Run #1 committed before its client timed out; the auto-retry loaded the batch again. Is there any guard against loading twice?",
+  { think: "The first write may have succeeded before the timeout. Could the retry insert the same rows?",
     act: 'read_job_config(job="demo_snapshot_load")',
     obs: "retry_on_timeout: true · idempotency_key: none · dedupe_check: none.",
     tok: 1520 },
-  { think: "Root cause found: timeout → blind retry → double load, no guard. The fix changes live data — I can only propose it.",
-    act: 'propose_fix(delete="rows with load_ts 01:10", change="add idempotency key to demo_snapshot_load")',
+  { think: "A retry likely duplicated the batch. Check the commit records before proposing a correction.",
+    act: 'propose_review(check="commit records for both runs", change="make retries idempotent")',
     obs: "Proposal queued — PENDING HUMAN APPROVAL. No live data modified.",
     tok: 1790, gated: true },
-  { answer: "Not a real move. The overnight snapshot load ran twice — run #1 committed but timed out client-side, and the auto-retry reloaded the same batch. Every record in demo portfolio is duplicated (1,206 → 2,412 rows), doubling reported exposure to 210m. Proposed fix, awaiting approval: remove the 01:10 rows and add an idempotency key to the loader.",
+  { answer: "Each position appears twice, which explains the jump to 210m. A retry probably wrote the second copy. The log leaves the first commit unconfirmed, so check both writes before changing any data.",
     tok: 2040 }
 ];
 

@@ -74,39 +74,32 @@ pre i{font-style:normal;color:var(--blue)}
   <h2>Projects</h2>
   <ul>
     <li><a href="https://github.com/maxkskhor/data-harness">data-harness</a>
-      <p>A Python library that lets an agent query a table without sending every row to the model. <a class="demo" href="https://data-harness-ui.vercel.app">Try it</a></p>
+      <p>The agent gets a sample of the table and writes Python to query the full table.<br><a class="demo" href="https://data-harness-ui.vercel.app">Try it</a> · <a class="demo" href="https://github.com/maxkskhor/data-harness/blob/main/evals/results/SUMMARY.md">Evaluation results</a></p>
       <details>
         <summary>What does the model see?</summary>
         <div class="example">
-          <p>Suppose you ask for the longest ride in a file of 100,000 bike trips. Here’s a simplified example.</p>
+          <p>Suppose you ask for the longest ride in a file of 100,000 bike trips. The model sees the column names and a sample. It can ask Python for the answer.</p>
           <pre><i>In context</i>   trips · 100,000 rows
              start, end, minutes
 <i>Python</i>       trips.minutes.max()
 <i>Result</i>       87</pre>
-          <p>Python reads the full column. The model gets one number back.</p>
+          <p>The longest ride took 87 minutes. Only that number comes back from Python.</p>
         </div>
       </details></li>
-    <li><a href="https://github.com/maxkskhor/pokemon-harness">Watching an AI play Pokémon</a>
-      <p>Rewind to any turn, see what the model saw and try a different move.</p></li>
-    <li><a href="agents-demystified.html">Inside an AI agent</a>
-      <p>Step through a simulated conversation, one tool call at a time.</p></li>
-  </ul>
-</section>
-<section>
-  <h2>Writing</h2>
-  <ul>
-    <li><a href="https://maxkskhor.substack.com/p/how-a-bash-free-data-agent-remembers">How a data agent remembers its work</a></li>
-    <li><a href="https://maxkskhor.substack.com/p/designing-a-react-harness-for-data">Why I left Bash out of my data agent</a></li>
+    <li><a href="https://github.com/maxkskhor/pokemon-harness">Replaying an agent’s game of Pokémon</a>
+      <p>A checkpoint saves the game and the agent’s memory. You can go back to the same turn and try a different move.</p></li>
+    <li><a href="agents-demystified.html#10">Debugging a data pipeline with an agent</a>
+      <p>A fictional portfolio’s exposure doubles overnight. Step through the agent’s checks to see where the extra rows came from.</p></li>
   </ul>
 </section>
 <section>
   <h2>Notes</h2>
   <ul>
-    <li><a href="python-concurrency-queue-shutdown.html">How Python threads share work</a></li>
-    <li><a href="notes.html">All technical notes</a></li>
+    <li><a href="pi-source-study-notes.html#4-sessions-branching-and-compaction">What Pi keeps when it shortens a conversation</a></li>
+    <li><a href="python-worker-pool.html#trace">Why an empty queue can still have unfinished work</a></li>
+    <li><a href="notes.html">All notes</a></li>
   </ul>
 </section>
-
 </main>
 <footer>
   <nav aria-label="Contact">

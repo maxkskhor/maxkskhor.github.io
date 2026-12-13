@@ -61,6 +61,14 @@ nav{display:flex;flex-wrap:wrap;gap:12px 24px;grid-column:2}
 <a class="back" href="index.html">← Max Khor</a>
 <h1>Notes</h1>
 <section class="projects">
+  <h2>Data agents</h2>
+  <ul>
+    <li><a href="https://maxkskhor.substack.com/p/how-a-bash-free-data-agent-remembers">How a data agent remembers its work</a>
+    <p>In May, a subagent could drop rows from a table and change the parent’s results. Both agents held the same Python object.</p>
+      <p>December 2026 update · The harness now <a class="demo" href="https://github.com/maxkskhor/data-harness/blob/main/data_harness/data/tools/subagent.py">copies the table</a> before handing it to a subagent. The cache can also <a class="demo" href="https://github.com/maxkskhor/data-harness/blob/main/data_harness/data/cache.py">move older tables to disk</a> without changing their names.</p></li>
+  </ul>
+</section>
+<section class="projects">
   <h2>Python</h2>
   <ul>
     <li><a href="python-concurrency-queue-shutdown.html">How Python threads share work</a>
@@ -75,7 +83,7 @@ nav{display:flex;flex-wrap:wrap;gap:12px 24px;grid-column:2}
   <h2>Pi</h2>
   <ul>
     <li><a href="pi-agent-harness-reading-path.html">Where to start reading the Pi source</a>
-      <p>Ten readings on how the coding agent works.</p></li>
+      <p>Start with the design essay, then follow one request through the source.</p></li>
     <li><a href="pi-source-study-notes.html">Tracing a turn through Pi</a>
       <p>Follow the events, tool calls and session updates in the code.</p></li>
   </ul>

@@ -177,7 +177,7 @@
       </ul>
     </div>
 
-    <p>The single-coordinator restriction is deliberate. Supporting <code>submit()</code> racing with <code>shutdown()</code> requires an atomic closed-state boundary. Your closeable condition queue supplies that stronger primitive; the standard sentinel example below does not.</p>
+    <p>The single-coordinator restriction is deliberate. Supporting <code>submit()</code> racing with <code>shutdown()</code> requires an atomic closed-state boundary. A producer could otherwise add work after the last worker has left.</p>
 
     <h2 id="baseline">2. Begin with the sequential program</h2>
     <pre><code class="language-python">def process(document_id: str) -&gt; str:
@@ -421,7 +421,7 @@ class WorkerPool:
     <h3>Why the closed flag is sufficient here</h3>
     <p>The contract gives lifecycle ownership to one coordinator: it finishes calling <code>submit()</code> before calling <code>shutdown()</code>. Therefore, the check in <code>submit()</code> cannot race with shutdown.</p>
 
-    <p>If arbitrary producer threads may submit concurrently with shutdown, this implementation is incomplete. A producer could pass the closed check, pause, and enqueue after stop messages. Use a queue whose close operation is synchronized with <code>put()</code>, such as your condition-based closeable queue or Python 3.13+ <code>Queue.shutdown()</code>.</p>
+    <p>If arbitrary producer threads may submit concurrently with shutdown, this implementation is incomplete. A producer could pass the closed check, pause, and enqueue after stop messages. Use a queue whose close operation is synchronized with <code>put()</code>, such as the <a href="python-concurrency-queue-shutdown.html">condition-based queue in the concurrency guide</a> or Python 3.13+ <code>Queue.shutdown()</code>.</p>
 
     <h2 id="tests">10. Tests that check the contract</h2>
     <pre><code class="language-python">def process(value):
