@@ -1,42 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agents, Demystified — an interactive guide to LLM agents</title>
-<meta name="description" content="An independent, interactive presentation explaining how LLM agents use tools, carry state and complete multi-step work.">
-<link rel="icon" href="data:,">
+<title>An introduction to agent harnesses | Max Khor</title>
+<meta name="description" content="How the software around a language model runs tools, manages context and decides when to stop.">
+<link rel="canonical" href="https://maxkskhor.github.io/agents-demystified.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An introduction to agent harnesses">
+<meta property="og:description" content="How the software around a language model runs tools, manages context and decides when to stop.">
+<meta property="og:url" content="https://maxkskhor.github.io/agents-demystified.html">
+<meta property="og:image" content="https://maxkskhor.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%231a1712'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='21'%20font-weight='700'%20text-anchor='middle'%20fill='%2391afff'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
 <style>
-/* ============================================================
-   Birchline tokens
-   ============================================================ */
 :root {
-  --ivory:    #FAF9F5;
-  --slate:    #141413;
-  --clay:     #D97757;
-  --clay-ink: #C7684C;
-  --oat:      #E3DACC;
-  --olive:    #788C5D;
-  --rust:     #B04A3F;
-  --amber-ink:#A06A2A;
-
-  --white:    #FFFFFF;
-  --gray-100: #F0EEE6;
-  --gray-300: #D1CFC5;
-  --gray-500: #87867F;
-  --gray-700: #3D3D3A;
-
-  --serif: ui-serif, Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-  --sans:  system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono:  ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-pill: 999px;
-  --border: 1.5px solid var(--gray-300);
+  --ivory:var(--paper); --slate:var(--ink);
+  --clay:var(--blue); --clay-ink:var(--blue);
+  --oat:#e3e7ee; --olive:#487863; --rust:#b04a3f; --amber-ink:#996019;
+  --white:var(--paper); --gray-100:var(--wash); --gray-300:var(--line);
+  --gray-500:var(--soft); --gray-700:var(--ink);
+  --serif:Georgia,serif;
+  --mono:Menlo,Consolas,monospace;
+  --r-sm:3px; --r-md:4px; --r-pill:4px;
+  --border:1px solid var(--line);
 }
-
-* { box-sizing: border-box; }
+@media(prefers-color-scheme:dark){
+ :root{--olive:#90c7a9;--rust:#ffa698;--amber-ink:#ecc48c}
+}
 html, body { height: 100%; }
 body {
   margin: 0;
@@ -181,26 +173,6 @@ h1.slide-title {
   white-space: nowrap;
 }
 
-/* ---------- Title slide ---------- */
-.slide--title { text-align: center; }
-.slide--title .t-display {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(48px, 6.5vw, 76px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin: 18px 0 10px;
-}
-.slide--title .subtitle {
-  font-family: var(--serif);
-  font-size: clamp(22px, 2.6vw, 30px);
-  color: var(--gray-700);
-  font-style: italic;
-  margin-bottom: 34px;
-}
-.title-rule { width: 72px; border: none; border-top: 1.5px solid var(--clay); margin: 0 auto 34px; }
-.hint { font-family: var(--mono); font-size: 12px; color: var(--gray-500); margin-top: 46px; }
-
 /* ---------- Section marker slides ---------- */
 .slide--marker { text-align: left; }
 .marker-num {
@@ -295,7 +267,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
 table.data td strong { color: var(--slate); }
 
 pre.code {
-  background: var(--slate);
+  background: #1d2432;
   color: var(--oat);
   font-family: var(--mono);
   font-size: 16.5px;
@@ -481,7 +453,7 @@ pre.code .c-accent  { color: var(--clay); }
   opacity: .38;
   transition: opacity .18s ease, border-color .18s ease, background .18s ease;
 }
-.loop-step-card.on { opacity: 1; border-color: var(--clay); background: rgba(217,119,87,.05); }
+.loop-step-card.on { opacity: 1; border-color: var(--clay); background: rgba(35,76,198,.05); }
 .loop-step-card.seen { opacity: .8; }
 .loop-step-card.on.seen { opacity: 1; }
 .loop-step-card p { opacity: 0; transition: opacity .2s ease; }
@@ -573,7 +545,7 @@ pre.code .c-accent  { color: var(--clay); }
 .entry-act {
   font-family: var(--mono);
   font-size: 13px;
-  background: var(--slate);
+  background: #1d2432;
   color: var(--oat);
   border-radius: var(--r-sm);
   padding: 8px 12px;
@@ -626,7 +598,7 @@ pre.code.w1-code {
   border-radius: var(--r-sm);
 }
 .w1-ln { display: block; padding: 0 8px; border-radius: 4px; transition: background .15s ease; }
-.w1-ln.lit { background: rgba(217, 119, 87, 0.35); color: #FFFFFF; }
+.w1-ln.lit { background: rgba(35,76,198, 0.35); color: #FFFFFF; }
 .w1-cycle {
   font-family: var(--mono);
   font-size: 11.5px;
@@ -697,7 +669,7 @@ pre.code.w1-code {
   color: var(--gray-500);
   background: var(--white);
 }
-.w2-inbox-chip.received { border-style: solid; border-color: var(--clay); color: var(--slate); background: rgba(217,119,87,.07); }
+.w2-inbox-chip.received { border-style: solid; border-color: var(--clay); color: var(--slate); background: rgba(35,76,198,.07); }
 .w2-boundary { font-family: var(--mono); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--gray-500); margin: 0 0 7px; }
 
 .w2-workers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
@@ -831,7 +803,7 @@ pre.code.tsx { font-size: 11.5px; line-height: 1.6; padding: 13px 15px; }
   color: var(--gray-500); margin: 4px 0 0 44px; line-height: 1.5;
 }
 
-mark.q { background: rgba(217,119,87,.18); color: var(--slate); border-radius: 3px; padding: 0 3px; }
+mark.q { background: rgba(35,76,198,.18); color: var(--slate); border-radius: 3px; padding: 0 3px; }
 
 .fsbtn {
   position: fixed; right: 18px; top: 14px; z-index: 30;
@@ -896,7 +868,7 @@ mark.q { background: rgba(217,119,87,.18); color: var(--slate); border-radius: 3
 .prefix-bar { display:flex; height:76px; border:1px solid var(--gray-300); border-radius:var(--r-sm); overflow:hidden; background:var(--white); }
 .prefix-seg { display:flex; align-items:center; justify-content:center; padding:0 14px; border-right:1px solid var(--gray-300); font-family:var(--mono); font-size:11px; text-align:center; color:var(--gray-700); }
 .prefix-seg.static { background:var(--gray-100); }
-.prefix-seg.grow { background:rgba(217,119,87,.09); flex:1; }
+.prefix-seg.grow { background:rgba(35,76,198,.09); flex:1; }
 
 .metr-wrap { display:grid; grid-template-columns:1.6fr .75fr; gap:24px; align-items:center; }
 .metr-slide h1.slide-title { font-size:clamp(32px,3.6vw,42px); margin-bottom:20px; }
@@ -938,25 +910,66 @@ mark.q { background: rgba(217,119,87,.18); color: var(--slate); border-radius: 3
   font-size:10.5px; line-height:1.55; letter-spacing:.035em;
   color:var(--gray-500); text-transform:uppercase;
 }
+/* Shared site type and navigation, with a scrollable slide on narrow screens. */
+.deck .home-link{position:fixed;left:24px;top:14px;z-index:21}
+.slide{inset:52px 0 58px;padding:24px clamp(24px,6vw,90px);overflow:auto;overflow-wrap:anywhere}
+.slide.on{justify-content:flex-start}
+.slide .inner{margin-block:auto;flex:none}
+.slide--title .inner{max-width:780px}
+.slide--title h1{font:normal clamp(46px,7vw,82px)/1.01 'Times New Roman',serif;letter-spacing:-.055em;margin:0 0 30px}
+.slide--title p{font:clamp(18px,2vw,22px)/1.5 Georgia,serif;max-width:62ch;margin:14px 0;text-wrap:pretty}
+.slide--title em{color:var(--blue)}
+.actions{display:flex;gap:10px 28px;flex-wrap:wrap;margin:28px 0}
+.actions button,.hud button,.fsbtn{font:16px var(--sans);color:var(--blue);padding:8px 0;background:none;border:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.actions button:first-child{font:italic 22px Georgia,serif}
+.actions button:hover,.hud button:enabled:hover,.fsbtn:hover{text-decoration:underline;text-underline-offset:4px}
+.public-note{font:14px/1.5 var(--sans);color:var(--soft);letter-spacing:0;text-transform:none;margin-top:24px}
+.fsbtn{top:10px;right:24px;font-size:14px}
+.hud{background:var(--paper);border-top:1px solid var(--line);gap:18px;pointer-events:auto;height:58px;padding:0 24px}
+.hud span{font:14px var(--sans);text-transform:none;letter-spacing:0}
+.hud button{min-width:100px;text-align:right;min-height:44px}
+.hud button:first-child{text-align:left;margin-right:auto}
+.hud button:last-child{margin-left:auto}
+.hud button:disabled{opacity:.4;cursor:default}
+.eyebrow,.slide .eyebrow{color:var(--blue);font:italic 19px/1.25 Georgia,serif;text-transform:none;letter-spacing:0}
+.slide h1.slide-title,.slide h1.section-title{font-family:'Times New Roman',serif;font-weight:400;letter-spacing:-.035em;text-wrap:balance}
+.rail-dash.on::after{background:var(--blue)}
+.slide .inner *{min-width:0}
+.slide .widget-bar,.slide .widget-controls{flex-wrap:wrap}
+.slide .auto-pill{white-space:normal}
+@media(max-width:760px){
+ .slide{padding:16px 20px}
+ .hud{padding-inline:14px;gap:6px}
+ .hud button{font-size:15px;min-width:0}
+ #hud-sec{display:none}
+ .slide--title h1{font-size:clamp(40px,10vw,54px)}
+ .slide .inner :is(.take-grid,.input-band,.process,.stop-grid,.trace-line,.anno-row,.metr-wrap,.read-cols,.ladder,.control-row,.w1-context,.loop-step-grid){display:grid;grid-template-columns:1fr;gap:10px}
+ .slide .ladder-step:nth-child(n){height:auto}
+ .slide .control-head,.slide .process-arrow{display:none}
+ .slide .prefix-bar,.slide .mini-loop{flex-wrap:wrap;height:auto}
+ .slide .prefix-seg{padding:8px}
+ .slide .widget,.slide .panel,.slide .diagram-card{padding:12px!important}
+ .slide .flow-step{flex-wrap:wrap;gap:6px}
+ .slide pre.code{font-size:13px;padding:12px}
+ .slide .inner{overflow-wrap:anywhere}
+ .slide .widget-controls .seg{flex-wrap:wrap}
+ .slide .inner svg{max-width:100%}
+ .slide .section-title{font-size:40px}
+ .slide .inner .eyebrow{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.slide.on{animation:none}}
 </style>
 </head>
-<body>
-
-
-<!-- 01 · TITLE -->
+<body class="deck">
+<a class="home-link" href="index.html">← Max Khor</a>
 <section class="slide slide--title" data-sec="Opening">
-  <div class="inner" style="text-align:left;max-width:920px">
-    <div class="eyebrow">An interactive guide to LLM agents</div>
-    <div style="display:flex;align-items:flex-end;gap:44px;margin-top:24px">
-      <div style="flex:1">
-        <div class="t-display" style="text-align:left">Agents,<br>Demystified</div>
-        <p class="subtitle" style="text-align:left;max-width:650px">How LLMs use tools, carry state and complete multi-step work</p>
-      </div>
-      <div class="mini-loop" aria-label="LLM tool loop">
-        <span>LLM</span><b>→</b><span>tool request</span><b>→</b><span>result</span><b>↺</b>
-      </div>
-    </div>
-    <div class="public-note">Independent educational project in a personal capacity — not affiliated with or endorsed by any employer · operational scenarios, identifiers, figures and logs are fictional · public sources are cited · not investment advice</div>
+  <div class="inner">
+    <h1>An introduction to agent harnesses</h1>
+    <p>A language model can ask to run a tool. The <em>harness</em> checks the request, runs the tool and sends the result back to the model.</p>
+    <p>Step through that loop to see how the conversation grows and what makes the agent stop.</p>
+    <div class="actions"><button onclick="show(1)">Start the slides →</button>
+      <button onclick="show(9)">Skip to the simulation</button></div>
+    <div class="public-note">Personal project by Max Khor, independent of any employer. The simulations use fictional data and run in your browser. For education only, not investment advice.</div>
   </div>
 </section>
 
@@ -964,9 +977,9 @@ mark.q { background: rgba(217,119,87,.18); color: var(--slate); border-radius: 3
 <section class="slide" data-sec="Opening">
   <div class="inner">
     <div class="eyebrow">Opening</div>
-    <h1 class="slide-title">What this talk will answer</h1>
+    <h1 class="slide-title">What does the harness do?</h1>
     <div class="take-grid">
-      <div class="take-item"><div class="num">01</div><h3>What is an LLM agent?</h3><p>A model call embedded in software that can execute and repeat steps.</p></div>
+      <div class="take-item"><div class="num">01</div><h3>Who runs the tools?</h3><p>The model requests a tool. The harness checks the arguments and runs it if permitted.</p></div>
       <div class="take-item"><div class="num">02</div><h3>How does it continue?</h3><p>Tool calls and results become part of the next model call.</p></div>
       <div class="take-item"><div class="num">03</div><h3>Why use more than one agent?</h3><p>Separate contexts support parallel work and create summary handoffs.</p></div>
       <div class="take-item"><div class="num">04</div><h3>How should we evaluate and control it?</h3><p>Repeat the task, measure the distribution and enforce limits in code.</p></div>
@@ -1489,7 +1502,11 @@ while True:
   </div>
 </section>
 
-<footer class="hud"><span id="hud-sec"></span><span id="hud-count"></span></footer>
+<footer class="hud">
+  <button id="prev" onclick="show(cur-1)">← Previous</button>
+  <span id="hud-sec"></span><span id="hud-count" aria-live="polite"></span>
+  <button id="next" onclick="show(cur+1)">Next →</button>
+</footer>
 <button class="fsbtn" id="fullscreen-btn" title="Toggle page fullscreen (F)">Full screen · F</button>
 
 <script>
@@ -1516,7 +1533,10 @@ function show(n) {
   n = Math.max(0, Math.min(slides.length - 1, n));
   slides[cur].classList.remove('on');
   cur = n;
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1;
   slides[cur].classList.add('on');
+  slides[cur].scrollTop = 0;
   document.getElementById('hud-sec').textContent = slides[cur].dataset.sec || '';
   document.getElementById('hud-count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + slides.length;
   history.replaceState(null, '', cur === 0 ? location.pathname : '#' + (cur + 1));
@@ -1536,6 +1556,7 @@ slides.forEach((s, i) => {
   const b = document.createElement('button');
   b.className = 'rail-dash';
   b.title = sec;
+  b.setAttribute('aria-label', sec);
   b.dataset.sec = sec;
   b.addEventListener('click', () => { show(i); b.blur(); });
   rail.appendChild(b);
@@ -1757,7 +1778,7 @@ function w1NoTools() {
   w1status.textContent = 'no tools — one call, then done';
   later(() => {
     w1Entry('entry-answer', 'answer · after a single call', W1_SCENARIOS[w1sc].notools);
-    w1Entry('entry-think', 'note', '<em>Fluent. Plausible. Useless — the model has no way to look.</em>');
+    w1Entry('entry-think', 'note', '<em>Without tools, the model cannot check its explanation against the data.</em>');
     w1Chip('assistant · answer', true);
     w1tok.textContent = '590';
     w1Light(null);
